@@ -1,4 +1,5 @@
-"""Contains classes for a motor driver and motors.
+"""
+Contains classes for a motor driver circuit used in ME418.
 
 This module contains two classes, MotorDriver and Motor. These can be used
 together to control DC motors through the IHM04A1 driver board attached to the
@@ -14,7 +15,7 @@ Typical usage example:
     # Enable motor A
     driver.motorA.enable()
     # Set the voltage on motor A
-    driver.motorA.set_voltage_percent(100)
+    driver.motorA.set_voltage_percent(50)
 """
 
 import pyb
@@ -22,7 +23,8 @@ import time
 
 
 class MotorDriver:
-    """Driver for the IHM04A1 DC motor driver Nucleo expansion board.
+    """
+    Driver for the IHM04A1 DC motor driver Nucleo expansion board.
 
     This class contains pin assignments based on the connections made on
     the driver board. Timers 3 and 5, on channels 1 and 2, are available on
@@ -63,7 +65,7 @@ class MotorDriver:
 
 
 class Motor:
-    """Driver for DC motors controlled by PWM, with an enable pin.
+    """ Driver for DC motors controlled by PWM, with an enable pin.
     """
 
     def __init__(self, in1_channel, in2_channel, en_pin):
@@ -82,7 +84,7 @@ class Motor:
         self._en_pin = en_pin
 
     def set_voltage_percent(self, percent):
-        """Set the PWM duty cycle applied to the motor.
+        """ Set the PWM duty cycle applied to the motor.
 
         The average applied voltage to the motor will be the specified percent
         of the voltage of the motor driver power supply.
@@ -103,12 +105,13 @@ class Motor:
         else:
             raise ValueError("Invalid percentage {}%".format(percent))
 
+
     def enable(self):
-        """Enables the motor.
+        """ Enables the motor.
         """
         self._en_pin.high()
 
     def disable(self):
-        """Disables the motor.
+        """ Disables the motor.
         """
         self._en_pin.low()

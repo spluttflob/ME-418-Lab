@@ -1,10 +1,15 @@
-from profile import *
+"""
+The main Lab 4 program which runs a tracking controller test.
+"""
+
 import cqueue
 import motor
 import encoder
 import pyb
 import utime
 import controller
+import profile
+
 
 # This code creates motor driver and encoder objects (same as always)
 driver = motor.MotorDriver()
@@ -34,7 +39,7 @@ delta_t = period_us / 1e6
 con = controller.PIController(kp, ki, 100, delta_t, 0)
 
 # Queues to store data (faster than arrays, must specify size)
-N = trapz_profile_length(omega_ss, t_acc, t_ss, t_stop, delta_t)
+N = profile.trapz_profile_length(omega_ss, t_acc, t_ss, t_stop, delta_t)
 t_queue = cqueue.FloatQueue(N)
 omega_sp_queue = cqueue.FloatQueue(N)
 omega_meas_queue = cqueue.FloatQueue(N)
@@ -42,8 +47,10 @@ omega_meas_queue = cqueue.FloatQueue(N)
 # Used to keep the main loop running at the right period
 next_time_us = utime.ticks_us() + period_us
 
-sweep_profile = trapz_profile_gen(omega_ss, t_acc, t_ss, t_stop, delta_t)
-# Main loop
+# Start the generator function trapz_profile_gen() that gives us setpoints
+sweep_profile = profile.trapz_profile_gen(omega_ss, t_acc, t_ss, t_stop, delta_t)
+
+# Main loop: the motor will track the setpoints given by the profile generator
 for t, omega_sp in sweep_profile:
     # Read the velocity of the encoder, in radians per second
     omega_meas = enc.get_velocity_rad()

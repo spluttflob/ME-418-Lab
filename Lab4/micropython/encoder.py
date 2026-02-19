@@ -1,12 +1,14 @@
-"""Driver for reading from quadrature encoders
+"""Driver for reading from quadrature encoders.
 
 Typical usage example:
     # Create encoder object
     enc = encoder.Encoder(4, pyb.Pin.cpu.B6, pyb.Pin.cpu.B7)
-    # Zero out encoder
+    # Set current encoder position as zero
     enc.zero()
     # Store the position of the encoder (must call often)
-    pos = enc.get_position()
+    while something:
+        pos = enc.get_position()
+        (code to control how often the loop runs)
 """
 
 import math
@@ -16,8 +18,9 @@ import pyb
 PERIOD = 2 ** 16 # Maximum for the 16-bit timer
 CPR = 256
 
+
 class Encoder:
-    """Driver for reading from quadrature encoders
+    """Driver for reading from quadrature encoders.
     """
     def __init__(self, timer_number, ch_a_pin, ch_b_pin):
         """"Initializes an Encoder using a timer and two pins
@@ -40,6 +43,7 @@ class Encoder:
         self.delta = 0
         self._time = utime.ticks_us()
         self._last_time = self._time
+
         
     def update(self):
         """Updates the variables necessary to track position and velocity.
@@ -73,12 +77,11 @@ class Encoder:
 
         self._last_position = self._position
         self._position += delta_pos
-        self._velocity = delta_pos / delta_t * 1e6 # microseconds to seconds
-        
+        self._velocity = delta_pos / delta_t * 1e6   # microseconds to seconds
         
     
     def get_position(self):
-        """Updates the encoder and returns its position, in counts.
+        """ Updates the encoder and returns its position, in counts.
         
         Returns:
             The encoder position, in counts. See the encoder specifications for
@@ -87,9 +90,10 @@ class Encoder:
         """
         self.update()
         return self._position
-    
+
+
     def set_position(self, new_position):
-        """"Sets a new position of the encoder.
+        """ Sets a new position of the encoder.
         
         This can be useful for synchronizing the encoder with something else.
         This will also reset the last positions and times used to calculate
@@ -101,9 +105,10 @@ class Encoder:
         self._last_position = new_position
         self._time = utime.ticks_us()
         self._last_time = self._time
-        
+
+
     def zero(self):
-        """Sets the position of the encoder to zero.
+        """ Sets the position of the encoder to zero.
 
         This is usually used right before beginning a process with the encoder.
         This will also reset the last positions and times used to calculate
@@ -113,9 +118,10 @@ class Encoder:
         self._last_position = 0
         self._time = utime.ticks_us()
         self._last_time = self._time
-        
+
+
     def get_velocity(self):
-        """Updates the encoder and returns its velocity, in counts per second.
+        """ Updates the encoder and returns its velocity, in counts per second.
         
         If the encoder has moved since the last time update() was called, then
         the velocity estimate differ from expcted as this returns the average
@@ -126,13 +132,23 @@ class Encoder:
         """
         self.update()
         return self._velocity
-    
+
+
     def counts_to_rad(self, counts):
-        # Students convert
+        """ Convert an angular measurement from encoder counts to radians.
+        """
         return counts * 2 * math.pi / (CPR * 4)
-    
+
+
     def get_position_rad(self):
+        """ Get the relative position of the encoder from where it was last set
+        to zero. The position is returned in radians.
+        """
         return self.counts_to_rad(self.get_position())
-    
+
+
     def get_velocity_rad(self):
+        """ Get the average velocity of the encoder since the last measurement.
+        The velocity is returned in radians per second.
+        """
         return self.counts_to_rad(self.get_velocity())

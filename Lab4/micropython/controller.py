@@ -1,4 +1,8 @@
-# Defines a new class named PIController
+"""
+Defines a class named PIController which implements proportional-integral
+control of a dynamic system. Used for the ME418 lab. 
+"""
+
 class PIController:
     ''' A class for a proportional-integral controller.
         
@@ -9,8 +13,8 @@ class PIController:
                       If this is exceeded, saturation will be applied.
             delta_t:  The period which the controller is run at.
             sp:       Controller setpoint.
-            
     '''
+
     # Defines the class's constructor, which is run
     # when object of this class is created
     def __init__(self, kp, ki, out_max, delta_t, sp):
@@ -37,8 +41,8 @@ class PIController:
         # Variables used to represent controller actions
         self._i_action = 0
         self._p_action = 0
-        
-    
+
+
     def set_gains(self, kp, ki):
         ''' Sets the proportional and integral controller gains.
 
@@ -48,13 +52,14 @@ class PIController:
         '''
         self.kp = kp
         self.ki = ki
-    
+
+
     # WRITE YOUR CODE HERE to define set_setpoint. Follow the same pattern as
     # set_gains uses.
     def set_setpoint(self, sp):
         self.sp = sp
 
-    
+
     # WRITE YOUR CODE HERE to define the method run which will
     # take in the velocity of the motor and return the percent
     # voltage to set the motor to.
@@ -93,7 +98,8 @@ class PIController:
         
         # Return the total controller action
         return output
-    
+
+
     def get_PI_components(self):
         ''' Gets the current proportional and integral actions.
 
@@ -112,7 +118,7 @@ class PIController:
 # Controller test. Run this file using the green run button to test that the
 # PI controller calculations work properly.
 if __name__ == '__main__':
-    con = PIController(0,0,100,1,5)
+    con = PIController(0, 0, 100 ,1, 5)
     con.set_setpoint(5)
     con.set_gains(1, 1)
     print("Expected result:\n(5, 5)\n(5, 10)\n(5, 15)\n(5, 20)\n(5, 25)")
@@ -120,18 +126,18 @@ if __name__ == '__main__':
     for i in range(5):
         con.run(0)
         print(con.get_PI_components())
-    
+
     print("\nExpected result:\n(0, 25)\n(0, 25)\n(0, 25)\n(0, 25)\n(0, 25)")
     print("Actual result:")
     for i in range(5):
         con.run(5)
         print(con.get_PI_components())
-    
-    con.set_gains(100,0)
+
+    con.set_gains(100, 0)
     print("\nExpected result:\n100")
     print("Actual result:")
     print(con.run(0))
-    
+
     print("\nExpected result:\n-100")
     print("Actual result:")
     print(con.run(10))
